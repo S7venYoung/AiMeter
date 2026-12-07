@@ -35,6 +35,9 @@
 #include "yads2_layout.h"        /* yads2_layout_refresh_rssi()（信号栏定时兜底） */
 #include "fault_recovery.h"      /* Crash recovery + display watchdog feed */
 #include "custom_status_screen_log.h" /* 日志页（第 6 页）：实现在 custom_status_screen_log.c */
+#if IS_ENABLED(CONFIG_ZMK_AIMETER_CODEX)
+#include "codex_theme.h"
+#endif
 
 LOG_MODULE_REGISTER(display_screen, LOG_LEVEL_INF);
 
@@ -52,6 +55,7 @@ static lv_timer_t *pending_update_timer = NULL;
 enum screen_state {
     SCREEN_MAIN = 0,
     SCREEN_PROSPECTOR_DISPLAY,
+    SCREEN_CODEX,
     SCREEN_LOG, /* 日志页：数据来自 qf_display_log.c，见 display_log_page_show() */
 };
 
@@ -395,7 +399,8 @@ static void pending_update_timer_cb(lv_timer_t *timer) {
     }
 
     /* Only process updates on main screen or prospector display */
-    if (current_screen != SCREEN_MAIN && current_screen != SCREEN_PROSPECTOR_DISPLAY) {
+    if (current_screen != SCREEN_MAIN && current_screen != SCREEN_PROSPECTOR_DISPLAY &&
+        current_screen != SCREEN_CODEX) {
         return;
     }
 
@@ -463,6 +468,18 @@ static void pending_update_timer_cb(lv_timer_t *timer) {
             memcpy(kb_data.current_layer_name, data.layer_name, 4);
             kb_data.current_layer_name[4] = '\0';
             prospector_layouts_update(&kb_data);
+        } else if (current_screen == SCREEN_CODEX) {
+#if IS_ENABLED(CONFIG_ZMK_AIMETER_CODEX)
+            /* CodexMeter dashboard: usage/activity data comes from the
+             * AiMeter feed (placeholder demo until wired). */
+            codex_usage_t usage;
+            codex_activity_t activity;
+            codex_apply_demo(&usage, &activity);
+            codex_view_model_t vm;
+            codex_build_view_model(&vm, &usage, &activity, -1, false, 0);
+            codex_theme_update(&vm);
+            codex_theme_tick();
+#endif
         } else {
             /* SCREEN_MAIN: Update YADS-style widgets */
             display_update_device_name(data.device_name);
@@ -777,6 +794,25 @@ lv_obj_t *zmk_display_status_screen(void) {
     }
 #else
     current_screen = SCREEN_MAIN;
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_AIMETER_CODEX)
+    /* CodexMeter dashboard: replace the whole screen with the Codex theme. */
+    {
+        destroy_main_screen_widgets();
+        lv_obj_clean(screen);
+        lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
+
+        codex_usage_t usage;
+        codex_activity_t activity;
+        codex_apply_demo(&usage, &activity);
+        codex_view_model_t vm;
+        codex_build_view_model(&vm, &usage, &activity, -1, false, 0);
+        codex_theme_init();
+        codex_theme_update(&vm);
+        current_screen = SCREEN_CODEX;
+        LOG_INF("AiMeter Codex theme active");
+    }
 #endif
 
     /* Create pending update timer - processes Work Queue data in main thread */
