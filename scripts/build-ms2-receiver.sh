@@ -14,7 +14,8 @@ command=(west build -s "$workspace/zmk/app" -d "$workspace/build-ms2-receiver"
   -b kblade//zmk -S studio-rpc-usb-uart -S zmk-usb-logging --
   "-DSHIELD=prospector_ms2 scanner_display"
   "-DZMK_CONFIG=$repo/config/receiver"
-  "-DZMK_EXTRA_MODULES=$module;$repo")
+  "-DZMK_EXTRA_MODULES=$module;$repo"
+  "-DCMAKE_C_FLAGS=-I$repo/scanner/include")
 if [[ ${2:-} == --dry-run ]]; then printf '%q ' "${command[@]}";printf '\n';exit 0;fi
 cd -- "$workspace"
 "${command[@]}"
