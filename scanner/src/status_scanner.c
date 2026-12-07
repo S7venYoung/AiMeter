@@ -96,6 +96,9 @@ static void scan_callback(const bt_addr_le_t *addr, int8_t rssi, uint8_t type,
     }
 
     const struct zmk_status_adv_data *prospector_data = NULL;
+    bool generic_mode = IS_ENABLED(CONFIG_ZMK_STATUS_ADV_GENERIC_SCAN);
+    bool has_name = false;
+    char generic_name[32];
 
     /* Parse advertisement data to extract both name and Prospector data */
     struct net_buf_simple buf_copy = *buf;
@@ -125,6 +128,11 @@ static void scan_callback(const bt_addr_le_t *addr, int8_t rssi, uint8_t type,
             }
 
             store_device_name(addr, device_name);
+            if (generic_mode) {
+                strncpy(generic_name, device_name, sizeof(generic_name) - 1);
+                generic_name[sizeof(generic_name) - 1] = '\0';
+                has_name = true;
+            }
         }
 
         /* Check for Prospector manufacturer data */
@@ -177,7 +185,19 @@ static void scan_callback(const bt_addr_le_t *addr, int8_t rssi, uint8_t type,
     }
 
     /* Push to ring buffer for LVGL timer to process */
-    if (prospector_data) {
+    if (generic_mode && has_name) {
+        struct zmk_status_adv_data generic_data;
+        memset(&generic_data, 0, sizeof(generic_data));
+        generic_data.manufacturer_id[0] = 0xFF;
+        generic_data.manufacturer_id[1] = 0xFF;
+        generic_data.service_uuid[0] = 0xAB;
+        generic_data.service_uuid[1] = 0xCD;
+        int ret = scanner_msg_send_keyboard_data(&generic_data, rssi, generic_name,
+                                                  addr->a.val, addr->type);
+        if (ret != 0) {
+            LOG_DBG("Ring buffer full, advertisement dropped");
+        }
+    } else if (prospector_data) {
         LOG_DBG("Central=%d%%, Peripheral=[%d,%d,%d], Layer=%d",
                prospector_data->battery_level, prospector_data->peripheral_battery[0],
                prospector_data->peripheral_battery[1], prospector_data->peripheral_battery[2],

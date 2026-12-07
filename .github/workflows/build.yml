@@ -41,6 +41,8 @@ jobs:
           key: aimeter-v1-${{ runner.os }}-${{ hashFiles('AiMeter/west.yml') }}
       - name: Build AiMeter scanner with CodexMeter theme
         run: bash AiMeter/scripts/build-ms2-scanner.sh "$GITHUB_WORKSPACE"
+      - name: Build AiMeter receiver (split central)
+        run: bash AiMeter/scripts/build-ms2-receiver.sh "$GITHUB_WORKSPACE"
       - uses: actions/upload-artifact@v4
         with:
           name: aimeter_codex_meter
@@ -48,5 +50,14 @@ jobs:
             build-ms2-scanner/zephyr/zmk.uf2
             build-ms2-scanner/zephyr/zmk.elf
             build-ms2-scanner/zephyr/.config
+          if-no-files-found: error
+          include-hidden-files: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aimeter_receiver
+          path: |
+            build-ms2-receiver/zephyr/zmk.uf2
+            build-ms2-receiver/zephyr/zmk.elf
+            build-ms2-receiver/zephyr/.config
           if-no-files-found: error
           include-hidden-files: true

@@ -9,6 +9,11 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+/* Scan modes: track every BLE advertisement or only ZMK Prospector keyboards. */
+#define ZMK_STATUS_ADV_GENERIC_SCAN 0
+#define ZMK_STATUS_ADV_PROSPECTOR_SCAN 1
+#define ZMK_STATUS_ADV_MODE_DEFAULT ZMK_STATUS_ADV_GENERIC_SCAN
+
 #ifdef __cplusplus
 extern "C" {
 #endif

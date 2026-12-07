@@ -7,6 +7,15 @@ config ZMK_PROSPECTOR_BROADCAST_SCANNER
       Remote keyboard advertisements replace local HID state.
       Bluetooth observer only; display settings remain available over USB.
 
+config ZMK_STATUS_ADV_GENERIC_SCAN
+    bool "Generic BLE scan: track all devices, not just ZMK keyboards"
+    depends on BT_OBSERVER
+    default y
+    help
+      Track any BLE device that advertises a name, showing its name,
+      RSSI and (when broadcast by its firmware) battery level.
+      When disabled, only ZMK Prospector keyboards are tracked.
+
 config ZMK_PROSPECTOR_SCANNER_TIMING
     bool "Log modifier receive-to-view timings"
     depends on ZMK_PROSPECTOR_BROADCAST_SCANNER
