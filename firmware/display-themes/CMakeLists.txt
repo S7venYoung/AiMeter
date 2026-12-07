@@ -20,7 +20,7 @@ if(CONFIG_ZMK_PROSPECTOR_SCANNER_ORIGINAL)
       ${CMAKE_CURRENT_SOURCE_DIR}/fonts/impact_16.c
       ${CMAKE_CURRENT_SOURCE_DIR}/fonts/impact_20.c)
   if(CONFIG_ZMK_PROSPECTOR_BROADCAST_SCANNER)
-    target_sources(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../scanner/src/yads_input_scanner.c)
+    target_sources(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../scanner/src/yads_input_scanner.c)
   else()
     target_sources(app PRIVATE src/yads_input.c)
   endif()
