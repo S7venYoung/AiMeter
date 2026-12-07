@@ -24,14 +24,14 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define THEME_COUNT 4
 #define THEME_SETTINGS_KEY "codex_theme/selected"
 
-static const lv_color_t BG = lv_color_hex(0x0f1115);
-static const lv_color_t PANEL = lv_color_hex(0x1b1f2a);
-static const lv_color_t TEXT = lv_color_hex(0xf6f7fb);
-static const lv_color_t DIM = lv_color_hex(0x8d96a8);
-static const lv_color_t CODEX_BLUE = lv_color_hex(0x18a8ff);
-static const lv_color_t BATTERY_GREEN = lv_color_hex(0x2fda77);
-static const lv_color_t BATTERY_YELLOW = lv_color_hex(0xffd43b);
-static const lv_color_t BATTERY_RED = lv_color_hex(0xff4d4f);
+#define BG lv_color_hex(0x0f1115)
+#define PANEL lv_color_hex(0x1b1f2a)
+#define TEXT lv_color_hex(0xf6f7fb)
+#define DIM lv_color_hex(0x8d96a8)
+#define CODEX_BLUE lv_color_hex(0x18a8ff)
+#define BATTERY_GREEN lv_color_hex(0x2fda77)
+#define BATTERY_YELLOW lv_color_hex(0xffd43b)
+#define BATTERY_RED lv_color_hex(0xff4d4f)
 
 struct codex_theme_state {
     lv_obj_t *root;
