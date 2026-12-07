@@ -1,0 +1,4 @@
+name: ai-meter-codex
+build:
+  cmake: .
+  kconfig: Kconfig

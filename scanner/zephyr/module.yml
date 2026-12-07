@@ -1,0 +1,4 @@
+name: ai-meter-scanner
+build:
+  cmake: .
+  kconfig: Kconfig

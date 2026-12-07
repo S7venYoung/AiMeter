@@ -1,0 +1,7 @@
+config ZMK_AIMETER_CODEX
+    bool "CodexMeter-style usage dashboard theme"
+    depends on ZMK_PROSPECTOR_SCANNER_ORIGINAL
+    help
+      Render Codex usage limits, token activity and active session
+      count on the Prospector panel using the CodexMeter Classic layout.
+      Data currently comes from demo values; wire a real feed later.

@@ -1,0 +1,52 @@
+name: Build AiMeter firmware
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: zmkfirmware/zmk-build-arm:stable
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: AiMeter
+      - name: Initialize west manifest
+        run: west init -l AiMeter
+      - uses: actions/cache/restore@v4
+        id: deps
+        with:
+          path: |
+            zmk
+            zephyr
+            modules
+            zmk-feature-*
+            zmk-module-*
+            zmk-behavior-*
+            zmk-stdlib
+          key: aimeter-v1-${{ runner.os }}-${{ hashFiles('AiMeter/west.yml') }}
+      - name: Initialize pinned workspace
+        run: |
+          west update --narrow --fetch-opt=--depth=1
+          west zephyr-export
+      - uses: actions/cache/save@v4
+        if: steps.deps.outputs.cache-hit != 'true'
+        with:
+          path: |
+            zmk
+            zephyr
+            modules
+            zmk-feature-*
+            zmk-module-*
+            zmk-behavior-*
+            zmk-stdlib
+          key: aimeter-v1-${{ runner.os }}-${{ hashFiles('AiMeter/west.yml') }}
+      - name: Build AiMeter scanner with CodexMeter theme
+        run: bash AiMeter/scripts/build-ms2-scanner.sh "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aimeter_codex_meter
+          path: |
+            build-ms2-scanner/zephyr/zmk.uf2
+            build-ms2-scanner/zephyr/zmk.elf
+            build-ms2-scanner/zephyr/.config
+          if-no-files-found: error
+          include-hidden-files: true
