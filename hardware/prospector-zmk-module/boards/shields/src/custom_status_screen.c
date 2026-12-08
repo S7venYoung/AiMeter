@@ -33,6 +33,9 @@
 #include "layer_names.h"        /* 层名仓库（可改 + NVS 持久化） */
 #include "prospector_layouts.h"  /* Carrefinho-inspired display layouts */
 #include "yads2_layout.h"        /* yads2_layout_refresh_rssi()（信号栏定时兜底） */
+#if IS_ENABLED(CONFIG_ZMK_PROSPECTOR_KUROCAT)
+#include "kurocat_layout.h"
+#endif
 #include "fault_recovery.h"      /* Crash recovery + display watchdog feed */
 #include "custom_status_screen_log.h" /* 日志页（第 6 页）：实现在 custom_status_screen_log.c */
 #if IS_ENABLED(CONFIG_ZMK_AIMETER_CODEX)
@@ -467,7 +470,11 @@ static void pending_update_timer_cb(lv_timer_t *timer) {
             /* Layer name from BLE advertisement (4 chars, not null-terminated) */
             memcpy(kb_data.current_layer_name, data.layer_name, 4);
             kb_data.current_layer_name[4] = '\0';
+            if (IS_ENABLED(CONFIG_ZMK_PROSPECTOR_KUROCAT)) {
+                kurocat_layout_update(&kb_data, kb_data.current_layer_name);
+            } else {
             prospector_layouts_update(&kb_data);
+            }
         } else if (current_screen == SCREEN_CODEX) {
 #if IS_ENABLED(CONFIG_ZMK_AIMETER_CODEX)
             /* CodexMeter dashboard: usage/activity data comes from the
@@ -1893,7 +1900,11 @@ static void create_main_screen_widgets(void) {
 
 static void destroy_prospector_display_widgets(void) {
     prospector_display_active = false;
-    prospector_layouts_destroy();
+    if (IS_ENABLED(CONFIG_ZMK_PROSPECTOR_KUROCAT)) {
+        kurocat_layout_destroy();
+    } else {
+        prospector_layouts_destroy();
+    }
     LOG_INF("Prospector Display destroyed");
 }
 
@@ -1904,7 +1915,11 @@ static void create_prospector_display_widgets(void) {
     lv_obj_set_style_bg_color(screen_obj, lv_color_black(), 0);
 
     /* Initialize layout system on the screen object */
-    prospector_layouts_init(screen_obj);
+    if (IS_ENABLED(CONFIG_ZMK_PROSPECTOR_KUROCAT)) {
+        kurocat_layout_create(screen_obj);
+    } else {
+        prospector_layouts_init(screen_obj);
+    }
 
     /* Restore saved layout style from NVS */
     uint8_t saved_layout = display_settings_get_layout();
